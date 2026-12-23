@@ -54,7 +54,12 @@ cd "${REPO_ROOT}"
 kubectl apply -f config/crd/bases/
 echo ">>> CRDs installed."
 
-# ── Step 5: Apply RBAC ───────────────────────────────────────────────────────
+# ── Step 5: Create system namespace ──────────────────────────────────────────
+echo ">>> Ensuring system namespace exists..."
+kubectl create namespace incident-investigator-system \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+# ── Step 6: Apply RBAC ───────────────────────────────────────────────────────
 echo ">>> Applying RBAC..."
 kubectl apply -f config/rbac/service_account.yaml
 kubectl apply -f config/rbac/role.yaml
@@ -63,7 +68,7 @@ kubectl apply -f config/rbac/leader_election_role.yaml
 kubectl apply -f config/rbac/leader_election_role_binding.yaml
 echo ">>> RBAC applied."
 
-# ── Step 6: Deploy the controller manager ────────────────────────────────────
+# ── Step 7: Deploy the controller manager ────────────────────────────────────
 echo ">>> Deploying controller manager..."
 # Patch the manager.yaml image to use the locally loaded image (not pulled from registry).
 kubectl apply -f config/manager/manager.yaml
